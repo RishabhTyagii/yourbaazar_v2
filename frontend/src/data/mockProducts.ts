@@ -44,7 +44,7 @@ export interface CategoryHierarchy {
   }[];
 }
 
-export className CATEGORIES_HIERARCHY: CategoryHierarchy[] = [
+export const CATEGORIES_HIERARCHY: CategoryHierarchy[] = [
   {
     id: 1,
     name: "Fashion & Apparel",
