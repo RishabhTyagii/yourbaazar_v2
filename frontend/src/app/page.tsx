@@ -7,7 +7,7 @@ import {
   Heart, ShoppingBag, Star, ChevronLeft, ChevronRight, Flame, Sparkles,
   Volume2, VolumeX, Bot, Eye, Utensils, Check, Maximize2, X, Play
 } from "lucide-react";
-import { CATEGORIES_DATA, PRODUCTS_DATA, Product } from "@/data/mockProducts";
+import { CATEGORIES_DATA, CATEGORIES_HIERARCHY, PRODUCTS_DATA, Product } from "@/data/mockProducts";
 import { useCart } from "@/context/CartContext";
 
 // ── YouTube Shorts ReelCard with IntersectionObserver auto-play / pause ────────
@@ -122,7 +122,7 @@ function PlayableVideoCard({ reel, isMuted, toggleMute, onOpenModal, onAddToCart
         {reel.product && color && (
           <div className="bg-white/95 backdrop-blur-md rounded-2xl p-2 text-slate-900 shadow-2xl flex items-center justify-between gap-1.5 border border-white/40">
             <img
-              src={color.image_main}
+              src={color.images[0]}
               alt={reel.product.name}
               className="w-8 h-8 rounded-xl object-cover flex-shrink-0 border border-slate-200"
             />
@@ -131,7 +131,7 @@ function PlayableVideoCard({ reel, isMuted, toggleMute, onOpenModal, onAddToCart
                 {reel.product.name}
               </p>
               <span className="text-xs font-black text-slate-900 block font-mono">
-                ₹{dv?.price_after_discount}
+                ₹{dv ? Math.round(dv.priceBeforeDiscount * (1 - dv.discount / 100)) : ""}
               </span>
             </div>
             <button
@@ -343,7 +343,7 @@ export default function HomePage() {
       ? PRODUCTS_DATA.slice(0, 12)
       : PRODUCTS_DATA.filter((p) => p.category.slug === selectedCategoryTab).slice(0, 12);
 
-  const flashDeals = PRODUCTS_DATA.filter((p) => p.is_flash_deal || (getDefaultVariant(p)?.discount || 0) >= 53).slice(0, 6);
+  const flashDeals = PRODUCTS_DATA.filter((p) => (getDefaultVariant(p)?.discount || 0) >= 53).slice(0, 6);
   const kitchenDeals = PRODUCTS_DATA.filter((p) => p.category.slug === "kitchen-appliances");
 
   // Universal Full-Image Full-Bleed Product Card Renderer
@@ -357,7 +357,7 @@ export default function HomePage() {
         className="relative aspect-[3/4] sm:aspect-[4/5] rounded-3xl overflow-hidden group shadow-xl border border-slate-800 bg-slate-900 flex flex-col justify-between p-3 sm:p-4 hover:shadow-2xl transition-all duration-300"
       >
         <img
-          src={color.image_main}
+          src={color.images[0]}
           alt={prod.name}
           className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
         />
@@ -396,17 +396,17 @@ export default function HomePage() {
           <div className="bg-white/95 backdrop-blur-md rounded-2xl p-2 sm:p-2.5 text-slate-900 shadow-2xl flex items-center justify-between gap-2 border border-white/40">
             <div className="flex items-center gap-2 min-w-0">
               <img
-                src={color.image_main}
+                src={color.images[0]}
                 alt={prod.name}
                 className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl object-cover flex-shrink-0 border border-slate-200"
               />
               <div className="min-w-0">
                 <span className="text-xs sm:text-sm font-black text-slate-900 block font-mono">
-                  ₹{dv?.price_after_discount}
+                  ₹{dv ? Math.round(dv.priceBeforeDiscount * (1 - dv.discount / 100)) : ""}
                 </span>
                 {dv && (
                   <span className="text-[9px] sm:text-[10px] text-slate-400 line-through font-mono block">
-                    ₹{dv.price_before_discount}
+                    ₹{dv.priceBeforeDiscount}
                   </span>
                 )}
               </div>
@@ -452,7 +452,7 @@ export default function HomePage() {
           </Link>
         </div>
         <div className="flex items-center gap-3 sm:gap-6 overflow-x-auto pb-1 scrollbar-none">
-          {CATEGORIES_DATA.map((cat) => (
+          {CATEGORIES_HIERARCHY.map((cat) => (
             <Link
               key={cat.id}
               href={`/products?category=${cat.slug}`}
@@ -569,14 +569,14 @@ export default function HomePage() {
               <h3 className="text-base font-black text-white">{activeVideoModal.title}</h3>
               <div className="bg-white p-3 rounded-xl text-slate-900 flex items-center justify-between gap-3">
                 <img
-                  src={activeVideoModal.product.colors[0].image_main}
+                  src={activeVideoModal.product.colors[0].images[0]}
                   alt={activeVideoModal.product.name}
                   className="w-12 h-12 rounded-lg object-cover"
                 />
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-black truncate">{activeVideoModal.product.name}</p>
                   <span className="text-sm font-black text-slate-900 font-mono">
-                    ₹{getDefaultVariant(activeVideoModal.product)?.price_after_discount}
+                    ₹{Math.round((getDefaultVariant(activeVideoModal.product)?.priceBeforeDiscount || 0) * (1 - (getDefaultVariant(activeVideoModal.product)?.discount || 0) / 100))}
                   </span>
                 </div>
                 <button
@@ -682,7 +682,7 @@ export default function HomePage() {
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-5">
-          {filteredProducts.map((prod) => renderFullImageCard(prod, prod.tag || "POPULAR", "bg-blue-600"))}
+          {filteredProducts.map((prod) => renderFullImageCard(prod, "POPULAR", "bg-blue-600"))}
         </div>
       </section>
 
@@ -703,12 +703,12 @@ export default function HomePage() {
                   className="bg-slate-50 rounded-2xl p-2.5 border border-slate-200/80 hover:shadow-md transition flex flex-col justify-between group"
                 >
                   <div className="aspect-square rounded-xl overflow-hidden bg-white mb-1.5">
-                    <img src={color.image_main} alt={prod.name} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                    <img src={color.images[0]} alt={prod.name} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
                   </div>
                   <div>
                     <p className="text-[9px] font-bold text-blue-600 uppercase">{prod.brand}</p>
                     <h4 className="text-[11px] font-bold text-slate-800 line-clamp-1 group-hover:text-blue-600">{prod.name}</h4>
-                    <span className="text-xs font-black text-slate-900 mt-0.5 block font-mono">₹{dv?.price_after_discount}</span>
+                    <span className="text-xs font-black text-slate-900 mt-0.5 block font-mono">₹{dv ? Math.round(dv.priceBeforeDiscount * (1 - dv.discount / 100)) : ""}</span>
                   </div>
                 </Link>
               );
@@ -797,3 +797,5 @@ export default function HomePage() {
     </div>
   );
 }
+
+

@@ -20,7 +20,7 @@ import {
   ShieldCheck,
   Video,
 } from "lucide-react";
-import { CATEGORIES_DATA, PRODUCTS_DATA, Product } from "@/data/mockProducts";
+import { CATEGORIES_DATA, CATEGORIES_HIERARCHY, PRODUCTS_DATA, Product } from "@/data/mockProducts";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 
@@ -74,7 +74,7 @@ export default function Navbar() {
         p.brand.toLowerCase().includes(q) ||
         p.category.name.toLowerCase().includes(q) ||
         p.subcategory.name.toLowerCase().includes(q) ||
-        p.product_type.name.toLowerCase().includes(q)
+        p.productType.name.toLowerCase().includes(q)
       );
     }).slice(0, 6);
 
@@ -172,7 +172,7 @@ export default function Navbar() {
                           className="p-3 flex items-center gap-3 hover:bg-blue-50/60 transition group"
                         >
                           <img
-                            src={defaultColor?.image_main || "/placeholder.jpg"}
+                            src={defaultColor?.images[0] || "/placeholder.jpg"}
                             alt={p.name}
                             className="w-12 h-12 rounded-xl object-cover border border-slate-100 flex-shrink-0"
                           />
@@ -184,12 +184,12 @@ export default function Navbar() {
                               {p.name}
                             </h4>
                             <p className="text-[11px] text-slate-400">
-                              Type: <strong>{p.product_type.name}</strong>
+                              Type: <strong>{p.productType.name}</strong>
                             </p>
                           </div>
                           <div className="text-right flex-shrink-0">
                             <span className="font-black text-xs sm:text-sm text-slate-900 block">
-                              ₹{defaultVariant?.price_after_discount || 0}
+                              ₹{Math.round((defaultVariant?.priceBeforeDiscount || 0) * (1 - (defaultVariant?.discount || 0) / 100)) || 0}
                             </span>
                             <span className="text-[10px] text-rose-600 font-bold">
                               {defaultVariant?.discount}% OFF
@@ -363,7 +363,7 @@ export default function Navbar() {
             <Sparkles className="w-3.5 h-3.5 text-amber-500" /> All Categories
           </Link>
 
-          {CATEGORIES_DATA.map((cat) => (
+          {CATEGORIES_HIERARCHY.map((cat) => (
             <div
               key={cat.id}
               className="relative group py-1"
@@ -391,7 +391,7 @@ export default function Navbar() {
                           {sub.name} &rarr;
                         </Link>
                         <div className="grid grid-cols-2 gap-1.5 pl-2 border-l-2 border-slate-100">
-                          {sub.product_types.map((type) => (
+                          {sub.productTypes.map((type) => (
                             <Link
                               key={type.id}
                               href={`/products?category=${cat.slug}&type=${type.slug}`}
@@ -432,7 +432,7 @@ export default function Navbar() {
               <Link href="/products" onClick={() => setIsMobileMenuOpen(false)} className="block py-2 px-3 rounded-lg hover:bg-slate-100">
                 All Products
               </Link>
-              {CATEGORIES_DATA.map((c) => (
+              {CATEGORIES_HIERARCHY.map((c) => (
                 <Link key={c.id} href={`/products?category=${c.slug}`} onClick={() => setIsMobileMenuOpen(false)} className="block py-2 px-3 rounded-lg hover:bg-slate-100">
                   {c.name}
                 </Link>
@@ -473,3 +473,7 @@ export default function Navbar() {
     </header>
   );
 }
+
+
+
+

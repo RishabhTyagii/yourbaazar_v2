@@ -7,24 +7,20 @@ import {
   Upload, Plus, Trash2, CheckCircle2, AlertCircle, ArrowLeft,
   Package, ShieldCheck, Sparkles, Layers, Palette, DollarSign
 } from "lucide-react";
-import { CATEGORIES_DATA } from "@/data/mockProducts";
+import { CATEGORIES_HIERARCHY } from "@/data/mockProducts";
 
 interface SizeVariant {
   size: string;
   stock: number;
-  price_before_discount: number;
+  priceBeforeDiscount: number;
   discount: number;
-  price_after_discount: number;
   price_we_buy: number;
 }
 
 interface ColorVariant {
-  color_name: string;
-  color_code: string;
-  image_main: string;
-  image1: string;
-  image2: string;
-  image3: string;
+  colorName: string;
+  colorCode: string;
+  images: string[];
   variants: SizeVariant[];
 }
 
@@ -32,12 +28,12 @@ export default function NewProductListingPage() {
   const router = useRouter();
 
   // Step 1: Category hierarchy selection
-  const [selectedCategory, setSelectedCategory] = useState<string>(CATEGORIES_DATA[0].slug);
+  const [selectedCategory, setSelectedCategory] = useState<string>(CATEGORIES_HIERARCHY[0].slug);
   const [selectedSubcategory, setSelectedSubcategory] = useState<string>(
-    CATEGORIES_DATA[0].subcategories[0]?.slug || ""
+    CATEGORIES_HIERARCHY[0].subcategories[0]?.slug || ""
   );
   const [selectedProductType, setSelectedProductType] = useState<string>(
-    CATEGORIES_DATA[0].subcategories[0]?.product_types[0]?.slug || ""
+    CATEGORIES_HIERARCHY[0].subcategories[0]?.productTypes[0]?.slug || ""
   );
 
   // Step 2: Basic info
@@ -59,15 +55,17 @@ export default function NewProductListingPage() {
   // Step 3 & 4: Colors & Size Variants
   const [colors, setColors] = useState<ColorVariant[]>([
     {
-      color_name: "Vintage Indigo",
-      color_code: "#2d4a7a",
-      image_main: "https://images.unsplash.com/photo-1576995853123-5a10305d93c0?w=800",
-      image1: "https://images.unsplash.com/photo-1548883354-7622d03aca27?w=800",
-      image2: "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800",
-      image3: "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=800",
+      colorName: "Vintage Indigo",
+      colorCode: "#2d4a7a",
+      images: [
+        "https://images.unsplash.com/photo-1576995853123-5a10305d93c0?w=800",
+        "https://images.unsplash.com/photo-1548883354-7622d03aca27?w=800",
+        "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800",
+        "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=800",
+      ],
       variants: [
-        { size: "M", stock: 15, price_before_discount: 4999, discount: 60, price_after_discount: 1999, price_we_buy: 1100 },
-        { size: "L", stock: 10, price_before_discount: 4999, discount: 60, price_after_discount: 1999, price_we_buy: 1100 },
+        { size: "M", stock: 15, priceBeforeDiscount: 4999, discount: 60, price_we_buy: 1100 },
+        { size: "L", stock: 10, priceBeforeDiscount: 4999, discount: 60, price_we_buy: 1100 },
       ],
     },
   ]);
@@ -76,21 +74,21 @@ export default function NewProductListingPage() {
   const [submitted, setSubmitted] = useState(false);
 
   // Active Category & Subcategory objects
-  const activeCat = CATEGORIES_DATA.find((c) => c.slug === selectedCategory);
+  const activeCat = CATEGORIES_HIERARCHY.find((c) => c.slug === selectedCategory);
   const activeSub = activeCat?.subcategories.find((s) => s.slug === selectedSubcategory);
 
   const handleCategoryChange = (catSlug: string) => {
     setSelectedCategory(catSlug);
-    const cat = CATEGORIES_DATA.find((c) => c.slug === catSlug);
+    const cat = CATEGORIES_HIERARCHY.find((c) => c.slug === catSlug);
     const firstSub = cat?.subcategories[0];
     setSelectedSubcategory(firstSub?.slug || "");
-    setSelectedProductType(firstSub?.product_types[0]?.slug || "");
+    setSelectedProductType(firstSub?.productTypes[0]?.slug || "");
   };
 
   const handleSubcategoryChange = (subSlug: string) => {
     setSelectedSubcategory(subSlug);
     const sub = activeCat?.subcategories.find((s) => s.slug === subSlug);
-    setSelectedProductType(sub?.product_types[0]?.slug || "");
+    setSelectedProductType(sub?.productTypes[0]?.slug || "");
   };
 
   // Add Color
@@ -98,14 +96,14 @@ export default function NewProductListingPage() {
     setColors([
       ...colors,
       {
-        color_name: `Color Variant ${colors.length + 1}`,
-        color_code: "#18181b",
-        image_main: "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=800",
-        image1: "",
-        image2: "",
-        image3: "",
+        colorName: `Color Variant ${colors.length + 1}`,
+        colorCode: "#18181b",
+        images: [
+          "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=800",
+          "", "", "",
+        ],
         variants: [
-          { size: "M", stock: 10, price_before_discount: 3999, discount: 50, price_after_discount: 1999, price_we_buy: 1000 },
+          { size: "M", stock: 10, priceBeforeDiscount: 3999, discount: 50, price_we_buy: 1000 },
         ],
       },
     ]);
@@ -123,9 +121,8 @@ export default function NewProductListingPage() {
     updated[colorIdx].variants.push({
       size: "XL",
       stock: 5,
-      price_before_discount: 4999,
+      priceBeforeDiscount: 4999,
       discount: 60,
-      price_after_discount: 1999,
       price_we_buy: 1100,
     });
     setColors(updated);
@@ -148,13 +145,6 @@ export default function NewProductListingPage() {
   ) => {
     const updated = [...colors];
     const item = { ...updated[colorIdx].variants[sizeIdx], [field]: val };
-
-    if (field === "price_before_discount" || field === "discount") {
-      const mrp = Number(field === "price_before_discount" ? val : item.price_before_discount);
-      const disc = Number(field === "discount" ? val : item.discount);
-      item.price_after_discount = Math.round(mrp - (mrp * disc) / 100);
-    }
-
     updated[colorIdx].variants[sizeIdx] = item;
     setColors(updated);
   };
@@ -236,7 +226,7 @@ export default function NewProductListingPage() {
                   onChange={(e) => handleCategoryChange(e.target.value)}
                   className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 focus:bg-white focus:border-blue-600 focus:outline-none"
                 >
-                  {CATEGORIES_DATA.map((cat) => (
+                  {CATEGORIES_HIERARCHY.map((cat) => (
                     <option key={cat.id} value={cat.slug}>{cat.name}</option>
                   ))}
                 </select>
@@ -262,7 +252,7 @@ export default function NewProductListingPage() {
                   onChange={(e) => setSelectedProductType(e.target.value)}
                   className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 focus:bg-white focus:border-blue-600 focus:outline-none"
                 >
-                  {activeSub?.product_types.map((type) => (
+                  {activeSub?.productTypes.map((type) => (
                     <option key={type.id} value={type.slug}>{type.name}</option>
                   ))}
                 </select>
@@ -426,8 +416,8 @@ export default function NewProductListingPage() {
               >
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                   <div className="flex items-center gap-3">
-                    <span className="w-6 h-6 rounded-full border-2 border-white shadow" style={{ backgroundColor: color.color_code }} />
-                    <span className="font-black text-sm text-slate-900">Color Variant #{colorIdx + 1}: {color.color_name}</span>
+                    <span className="w-6 h-6 rounded-full border-2 border-white shadow" style={{ backgroundColor: color.colorCode }} />
+                    <span className="font-black text-sm text-slate-900">Color Variant #{colorIdx + 1}: {color.colorName}</span>
                   </div>
 
                   {colors.length > 1 && (
@@ -448,10 +438,10 @@ export default function NewProductListingPage() {
                     <input
                       type="text"
                       required
-                      value={color.color_name}
+                      value={color.colorName}
                       onChange={(e) => {
                         const updated = [...colors];
-                        updated[colorIdx].color_name = e.target.value;
+                        updated[colorIdx].colorName = e.target.value;
                         setColors(updated);
                       }}
                       className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold"
@@ -463,20 +453,20 @@ export default function NewProductListingPage() {
                     <div className="flex gap-2">
                       <input
                         type="color"
-                        value={color.color_code}
+                        value={color.colorCode}
                         onChange={(e) => {
                           const updated = [...colors];
-                          updated[colorIdx].color_code = e.target.value;
+                          updated[colorIdx].colorCode = e.target.value;
                           setColors(updated);
                         }}
                         className="w-10 h-10 p-0.5 border border-slate-200 rounded-xl cursor-pointer"
                       />
                       <input
                         type="text"
-                        value={color.color_code}
+                        value={color.colorCode}
                         onChange={(e) => {
                           const updated = [...colors];
-                          updated[colorIdx].color_code = e.target.value;
+                          updated[colorIdx].colorCode = e.target.value;
                           setColors(updated);
                         }}
                         className="flex-1 p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono font-bold"
@@ -496,10 +486,10 @@ export default function NewProductListingPage() {
                       <input
                         type="text"
                         required
-                        value={color.image_main}
+                        value={color.images[0]}
                         onChange={(e) => {
                           const updated = [...colors];
-                          updated[colorIdx].image_main = e.target.value;
+                          updated[colorIdx].images[0] = e.target.value;
                           setColors(updated);
                         }}
                         className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-[11px]"
@@ -510,10 +500,10 @@ export default function NewProductListingPage() {
                       <span className="block text-[11px] font-bold text-slate-500 mb-1">2. Side Angle Image</span>
                       <input
                         type="text"
-                        value={color.image1}
+                        value={color.images[1] || ""}
                         onChange={(e) => {
                           const updated = [...colors];
-                          updated[colorIdx].image1 = e.target.value;
+                          updated[colorIdx].images[1] = e.target.value;
                           setColors(updated);
                         }}
                         className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-[11px]"
@@ -524,10 +514,10 @@ export default function NewProductListingPage() {
                       <span className="block text-[11px] font-bold text-slate-500 mb-1">3. Back View Image</span>
                       <input
                         type="text"
-                        value={color.image2}
+                        value={color.images[2] || ""}
                         onChange={(e) => {
                           const updated = [...colors];
-                          updated[colorIdx].image2 = e.target.value;
+                          updated[colorIdx].images[2] = e.target.value;
                           setColors(updated);
                         }}
                         className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-[11px]"
@@ -538,10 +528,10 @@ export default function NewProductListingPage() {
                       <span className="block text-[11px] font-bold text-slate-500 mb-1">4. Fabric Detail Close-up</span>
                       <input
                         type="text"
-                        value={color.image3}
+                        value={color.images[3] || ""}
                         onChange={(e) => {
                           const updated = [...colors];
-                          updated[colorIdx].image3 = e.target.value;
+                          updated[colorIdx].images[3] = e.target.value;
                           setColors(updated);
                         }}
                         className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-[11px]"
@@ -554,7 +544,7 @@ export default function NewProductListingPage() {
                 <div className="space-y-3 pt-3 border-t border-slate-100">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-black text-slate-800 uppercase flex items-center gap-1.5">
-                      <DollarSign className="w-4 h-4 text-emerald-600" /> Size & Inventory Matrix for {color.color_name}
+                      <DollarSign className="w-4 h-4 text-emerald-600" /> Size & Inventory Matrix for {color.colorName}
                     </span>
                     <button
                       type="button"
@@ -600,8 +590,8 @@ export default function NewProductListingPage() {
                             <td className="p-2">
                               <input
                                 type="number"
-                                value={v.price_before_discount}
-                                onChange={(e) => handleSizeChange(colorIdx, sizeIdx, "price_before_discount", Number(e.target.value))}
+                                value={v.priceBeforeDiscount}
+                                onChange={(e) => handleSizeChange(colorIdx, sizeIdx, "priceBeforeDiscount", Number(e.target.value))}
                                 className="w-24 p-1.5 bg-slate-50 border border-slate-200 rounded-lg font-bold"
                               />
                             </td>
@@ -614,7 +604,7 @@ export default function NewProductListingPage() {
                               />
                             </td>
                             <td className="p-2">
-                              <span className="font-black text-slate-900 text-sm">₹{v.price_after_discount}</span>
+                              <span className="font-black text-slate-900 text-sm">₹{Math.round(v.priceBeforeDiscount * (1 - v.discount / 100))}</span>
                             </td>
                             <td className="p-2">
                               <input
@@ -666,3 +656,5 @@ export default function NewProductListingPage() {
     </div>
   );
 }
+
+

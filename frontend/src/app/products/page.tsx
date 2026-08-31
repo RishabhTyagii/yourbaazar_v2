@@ -4,7 +4,7 @@ import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Search, Heart, ShoppingBag, Star, Filter, X, ChevronDown } from "lucide-react";
-import { CATEGORIES_DATA, PRODUCTS_DATA, Product } from "@/data/mockProducts";
+import { CATEGORIES_DATA, CATEGORIES_HIERARCHY, PRODUCTS_DATA, Product } from "@/data/mockProducts";
 import { useCart } from "@/context/CartContext";
 
 function ProductsCatalogContent() {
@@ -25,16 +25,16 @@ function ProductsCatalogContent() {
   const [showMobileFilter, setShowMobileFilter] = useState(false);
 
   // Get active category object for subcategory nav
-  const activeCat = CATEGORIES_DATA.find((c) => c.slug === selectedCategory);
+  const activeCat = CATEGORIES_HIERARCHY.find((c) => c.slug === selectedCategory);
 
   // Filter products
   let filtered = PRODUCTS_DATA.filter((p) => {
     if (selectedCategory && p.category.slug !== selectedCategory) return false;
     if (selectedSubcategory && p.subcategory.slug !== selectedSubcategory) return false;
-    if (selectedType && p.product_type.slug !== selectedType) return false;
+    if (selectedType && p.productType.slug !== selectedType) return false;
 
     // Price check: use lowest variant price
-    const minPrice = Math.min(...p.colors.flatMap((c) => c.variants.map((v) => v.price_after_discount)));
+    const minPrice = Math.min(...p.colors.flatMap((c) => c.variants.map((v) => Math.round(v.priceBeforeDiscount * (1 - v.discount / 100)))));
     if (minPrice > maxPrice) return false;
 
     if (searchQuery.trim()) {
@@ -44,7 +44,7 @@ function ProductsCatalogContent() {
         p.brand.toLowerCase().includes(q) ||
         p.category.name.toLowerCase().includes(q) ||
         p.subcategory.name.toLowerCase().includes(q) ||
-        p.product_type.name.toLowerCase().includes(q)
+        p.productType.name.toLowerCase().includes(q)
       );
     }
     return true;
@@ -53,14 +53,14 @@ function ProductsCatalogContent() {
   // Sort
   if (sortBy === "price_asc") {
     filtered.sort((a, b) => {
-      const aMin = Math.min(...a.colors.flatMap((c) => c.variants.map((v) => v.price_after_discount)));
-      const bMin = Math.min(...b.colors.flatMap((c) => c.variants.map((v) => v.price_after_discount)));
+      const aMin = Math.min(...a.colors.flatMap((c) => c.variants.map((v) => Math.round(v.priceBeforeDiscount * (1 - v.discount / 100)))));
+      const bMin = Math.min(...b.colors.flatMap((c) => c.variants.map((v) => Math.round(v.priceBeforeDiscount * (1 - v.discount / 100)))));
       return aMin - bMin;
     });
   } else if (sortBy === "price_desc") {
     filtered.sort((a, b) => {
-      const aMin = Math.min(...a.colors.flatMap((c) => c.variants.map((v) => v.price_after_discount)));
-      const bMin = Math.min(...b.colors.flatMap((c) => c.variants.map((v) => v.price_after_discount)));
+      const aMin = Math.min(...a.colors.flatMap((c) => c.variants.map((v) => Math.round(v.priceBeforeDiscount * (1 - v.discount / 100)))));
+      const bMin = Math.min(...b.colors.flatMap((c) => c.variants.map((v) => Math.round(v.priceBeforeDiscount * (1 - v.discount / 100)))));
       return bMin - aMin;
     });
   } else if (sortBy === "discount") {
@@ -92,13 +92,13 @@ function ProductsCatalogContent() {
       name: prod.name,
       brand: prod.brand,
       colorId: color.id,
-      colorName: color.color_name,
-      colorImage: color.image_main,
+      colorName: color.colorName,
+      colorImage: color.images[0],
       variantId: variant.id,
       size: variant.size,
       quantity: 1,
-      price: variant.price_after_discount,
-      mrp: variant.price_before_discount,
+      price: Math.round(variant.priceBeforeDiscount * (1 - variant.discount / 100)),
+      mrp: variant.priceBeforeDiscount,
       discount: variant.discount,
     });
 
@@ -119,7 +119,7 @@ function ProductsCatalogContent() {
         >
           All Products ({PRODUCTS_DATA.length})
         </button>
-        {CATEGORIES_DATA.map((cat) => {
+        {CATEGORIES_HIERARCHY.map((cat) => {
           const count = PRODUCTS_DATA.filter((p) => p.category.slug === cat.slug).length;
           return (
             <div key={cat.id}>
@@ -150,7 +150,7 @@ function ProductsCatalogContent() {
                   {/* Product Types (expand when subcategory selected) */}
                   {selectedSubcategory === sub.slug && (
                     <div className="ml-3 space-y-0.5">
-                      {sub.product_types.map((type) => (
+                      {sub.productTypes.map((type) => (
                         <button
                           key={type.id}
                           onClick={() => setSelectedType(type.slug)}
@@ -195,11 +195,11 @@ function ProductsCatalogContent() {
           <div>
             <h1 className="text-xl sm:text-2xl font-black text-slate-900">
               {selectedType
-                ? CATEGORIES_DATA.flatMap((c) => c.subcategories).flatMap((s) => s.product_types).find((t) => t.slug === selectedType)?.name || "Products"
+                ? CATEGORIES_HIERARCHY.flatMap((c) => c.subcategories).flatMap((s) => s.productTypes).find((t) => t.slug === selectedType)?.name || "Products"
                 : selectedSubcategory
-                ? CATEGORIES_DATA.flatMap((c) => c.subcategories).find((s) => s.slug === selectedSubcategory)?.name || "Products"
+                ? CATEGORIES_HIERARCHY.flatMap((c) => c.subcategories).find((s) => s.slug === selectedSubcategory)?.name || "Products"
                 : selectedCategory
-                ? CATEGORIES_DATA.find((c) => c.slug === selectedCategory)?.name || "Products"
+                ? CATEGORIES_HIERARCHY.find((c) => c.slug === selectedCategory)?.name || "Products"
                 : "All Products"}
             </h1>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -288,18 +288,16 @@ function ProductsCatalogContent() {
                     {/* Product Image */}
                     <div className="relative aspect-square overflow-hidden bg-slate-100">
                       <img
-                        src={defaultColor?.image_main}
+                        src={defaultColor?.images[0]}
                         alt={prod.name}
                         className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                       />
 
                       {/* Top tags */}
                       <div className="absolute top-3 left-3 flex flex-col gap-1">
-                        {prod.tag && (
-                          <span className="bg-slate-900/90 text-white text-[9px] font-black px-2 py-0.5 rounded-full uppercase">
-                            {prod.tag}
-                          </span>
-                        )}
+                        <span className="bg-slate-900/90 text-white text-[9px] font-black px-2 py-0.5 rounded-full uppercase">
+                          POPULAR
+                        </span>
                         {!inStock && (
                           <span className="bg-red-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full">
                             Out of Stock
@@ -328,8 +326,8 @@ function ProductsCatalogContent() {
                           <span
                             key={c.id}
                             className="w-3.5 h-3.5 rounded-full border-2 border-white shadow-sm"
-                            style={{ backgroundColor: c.color_code }}
-                            title={c.color_name}
+                            style={{ backgroundColor: c.colorCode }}
+                            title={c.colorName}
                           />
                         ))}
                         {prod.colors.length > 4 && (
@@ -352,7 +350,7 @@ function ProductsCatalogContent() {
                             {prod.name}
                           </h3>
                         </Link>
-                        <p className="text-[10px] text-slate-400 mt-0.5">{prod.product_type.name}</p>
+                        <p className="text-[10px] text-slate-400 mt-0.5">{prod.productType.name}</p>
                       </div>
 
                       {/* Price + Cart */}
@@ -360,14 +358,14 @@ function ProductsCatalogContent() {
                         <div>
                           <div className="flex items-baseline gap-1.5">
                             <span className="text-base sm:text-lg font-black text-slate-900">
-                              ₹{defaultVariant?.price_after_discount}
+                              ₹{Math.round((defaultVariant?.priceBeforeDiscount || 0) * (1 - (defaultVariant?.discount || 0) / 100))}
                             </span>
                             <span className="text-[11px] text-slate-400 line-through">
-                              ₹{defaultVariant?.price_before_discount}
+                              ₹{defaultVariant?.priceBeforeDiscount}
                             </span>
                           </div>
                           <p className="text-[10px] text-emerald-600 font-bold">
-                            {prod.shipping_charge === 0 ? "FREE Delivery" : `₹${prod.shipping_charge} delivery`}
+                            FREE Delivery
                           </p>
                         </div>
 
@@ -402,3 +400,5 @@ export default function ProductsCatalogPage() {
     </Suspense>
   );
 }
+
+

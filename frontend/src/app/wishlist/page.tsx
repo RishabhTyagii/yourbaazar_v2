@@ -29,13 +29,13 @@ export default function WishlistPage() {
       name: prod.name,
       brand: prod.brand,
       colorId: color.id,
-      colorName: color.color_name,
-      colorImage: color.image_main,
+      colorName: color.colorName,
+      colorImage: color.images[0],
       variantId: variant.id,
       size: variant.size,
       quantity: 1,
-      price: variant.price_after_discount,
-      mrp: variant.price_before_discount,
+      price: Math.round(variant.priceBeforeDiscount * (1 - variant.discount / 100)),
+      mrp: variant.priceBeforeDiscount,
       discount: variant.discount,
     });
 
@@ -111,7 +111,7 @@ export default function WishlistPage() {
                 {/* Image Container */}
                 <div className="relative aspect-square overflow-hidden bg-slate-100">
                   <img
-                    src={color?.image_main}
+                    src={color?.images[0]}
                     alt={prod.name}
                     className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                   />
@@ -142,8 +142,8 @@ export default function WishlistPage() {
                       <span
                         key={c.id}
                         className="w-2.5 h-2.5 rounded-full border border-white"
-                        style={{ backgroundColor: c.color_code }}
-                        title={c.color_name}
+                        style={{ backgroundColor: c.colorCode }}
+                        title={c.colorName}
                       />
                     ))}
                   </div>
@@ -168,10 +168,10 @@ export default function WishlistPage() {
                   <div className="pt-3 border-t border-slate-100 space-y-3">
                     <div className="flex items-baseline gap-2">
                       <span className="text-base sm:text-lg font-black text-slate-900">
-                        ₹{variant?.price_after_discount}
+                        ₹{variant ? Math.round(variant.priceBeforeDiscount * (1 - variant.discount / 100)) : ""}
                       </span>
                       <span className="text-xs text-slate-400 line-through">
-                        ₹{variant?.price_before_discount}
+                        ₹{variant?.priceBeforeDiscount}
                       </span>
                     </div>
 
@@ -205,3 +205,4 @@ export default function WishlistPage() {
     </div>
   );
 }
+

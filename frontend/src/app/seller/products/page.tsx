@@ -135,7 +135,7 @@ export default function SellerProductsPage() {
                     <tr key={p.id} className="hover:bg-slate-50/80 transition">
                       <td className="p-3 flex items-center gap-3">
                         <img
-                          src={firstColor?.image_main}
+                          src={firstColor?.images[0]}
                           alt={p.name}
                           className="w-12 h-12 rounded-xl object-cover border border-slate-100 flex-shrink-0"
                         />
@@ -145,23 +145,23 @@ export default function SellerProductsPage() {
                         </div>
                       </td>
                       <td className="p-3 font-mono text-slate-500">{p.sku}</td>
-                      <td className="p-3 text-slate-600">{p.category.name} &gt; {p.product_type.name}</td>
+                      <td className="p-3 text-slate-600">{p.category.name} &gt; {p.productType.name}</td>
                       <td className="p-3">
                         <div className="flex gap-1">
                           {p.colors.map((c) => (
                             <span
                               key={c.id}
                               className="w-3 h-3 rounded-full border border-white shadow-sm"
-                              style={{ backgroundColor: c.color_code }}
-                              title={c.color_name}
+                              style={{ backgroundColor: c.colorCode }}
+                              title={c.colorName}
                             />
                           ))}
                         </div>
                       </td>
                       <td className="p-3 font-bold text-slate-900">
-                        ₹{firstVariant?.price_after_discount}
+                        ₹{firstVariant ? Math.round(firstVariant.priceBeforeDiscount * (1 - firstVariant.discount / 100)) : ""}
                         <span className="text-[10px] text-slate-400 line-through block">
-                          ₹{firstVariant?.price_before_discount}
+                          ₹{firstVariant?.priceBeforeDiscount}
                         </span>
                       </td>
                       <td className="p-3">
@@ -260,3 +260,4 @@ export default function SellerProductsPage() {
     </div>
   );
 }
+
