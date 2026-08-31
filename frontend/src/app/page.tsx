@@ -233,19 +233,21 @@ export default function HomePage() {
     const variant = color?.variants.find((v) => v.stock > 0) || color?.variants[0];
     if (!variant || variant.stock <= 0) return;
 
+    const finalPrice = Math.round(variant.priceBeforeDiscount * (1 - variant.discount / 100));
+
     addToCart({
       productId: prod.id,
       slug: prod.slug,
       name: prod.name,
       brand: prod.brand,
       colorId: color.id,
-      colorName: color.color_name,
-      colorImage: color.image_main,
+      colorName: color.colorName,
+      colorImage: color.images[0],
       variantId: variant.id,
       size: variant.size,
       quantity: 1,
-      price: variant.price_after_discount,
-      mrp: variant.price_before_discount,
+      price: finalPrice,
+      mrp: variant.priceBeforeDiscount,
       discount: variant.discount,
     });
 
