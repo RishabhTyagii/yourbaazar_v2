@@ -34,7 +34,7 @@ export default function WishlistPage() {
       variantId: variant.id,
       size: variant.size,
       quantity: 1,
-      price: variant.priceAfterDiscount,
+      price: Math.round(variant.priceBeforeDiscount * (1 - variant.discount / 100)),
       mrp: variant.priceBeforeDiscount,
       discount: variant.discount,
     });
@@ -168,7 +168,7 @@ export default function WishlistPage() {
                   <div className="pt-3 border-t border-slate-100 space-y-3">
                     <div className="flex items-baseline gap-2">
                       <span className="text-base sm:text-lg font-black text-slate-900">
-                        ₹{variant?.priceAfterDiscount}
+                        ₹{variant ? Math.round(variant.priceBeforeDiscount * (1 - variant.discount / 100)) : ""}
                       </span>
                       <span className="text-xs text-slate-400 line-through">
                         ₹{variant?.priceBeforeDiscount}
@@ -205,3 +205,4 @@ export default function WishlistPage() {
     </div>
   );
 }
+

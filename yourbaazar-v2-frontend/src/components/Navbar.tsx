@@ -20,7 +20,7 @@ import {
   ShieldCheck,
   Video,
 } from "lucide-react";
-import { CATEGORIES_DATA, PRODUCTS_DATA, Product } from "@/data/mockProducts";
+import { CATEGORIES_DATA, CATEGORIES_HIERARCHY, PRODUCTS_DATA, Product } from "@/data/mockProducts";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 
@@ -189,7 +189,7 @@ export default function Navbar() {
                           </div>
                           <div className="text-right flex-shrink-0">
                             <span className="font-black text-xs sm:text-sm text-slate-900 block">
-                              ₹{defaultVariant?.priceAfterDiscount || 0}
+                              ₹{Math.round((defaultVariant?.priceBeforeDiscount || 0) * (1 - (defaultVariant?.discount || 0) / 100)) || 0}
                             </span>
                             <span className="text-[10px] text-rose-600 font-bold">
                               {defaultVariant?.discount}% OFF
@@ -363,7 +363,7 @@ export default function Navbar() {
             <Sparkles className="w-3.5 h-3.5 text-amber-500" /> All Categories
           </Link>
 
-          {CATEGORIES_DATA.map((cat) => (
+          {CATEGORIES_HIERARCHY.map((cat) => (
             <div
               key={cat.id}
               className="relative group py-1"
@@ -432,7 +432,7 @@ export default function Navbar() {
               <Link href="/products" onClick={() => setIsMobileMenuOpen(false)} className="block py-2 px-3 rounded-lg hover:bg-slate-100">
                 All Products
               </Link>
-              {CATEGORIES_DATA.map((c) => (
+              {CATEGORIES_HIERARCHY.map((c) => (
                 <Link key={c.id} href={`/products?category=${c.slug}`} onClick={() => setIsMobileMenuOpen(false)} className="block py-2 px-3 rounded-lg hover:bg-slate-100">
                   {c.name}
                 </Link>
@@ -473,3 +473,7 @@ export default function Navbar() {
     </header>
   );
 }
+
+
+
+

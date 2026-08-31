@@ -159,7 +159,7 @@ export default function SellerProductsPage() {
                         </div>
                       </td>
                       <td className="p-3 font-bold text-slate-900">
-                        ₹{firstVariant?.priceAfterDiscount}
+                        ₹{firstVariant ? Math.round(firstVariant.priceBeforeDiscount * (1 - firstVariant.discount / 100)) : ""}
                         <span className="text-[10px] text-slate-400 line-through block">
                           ₹{firstVariant?.priceBeforeDiscount}
                         </span>
@@ -260,3 +260,4 @@ export default function SellerProductsPage() {
     </div>
   );
 }
+

@@ -7,7 +7,7 @@ import {
   Heart, ShoppingBag, Star, ChevronLeft, ChevronRight, Flame, Sparkles,
   Volume2, VolumeX, Bot, Eye, Utensils, Check, Maximize2, X, Play
 } from "lucide-react";
-import { CATEGORIES_DATA, PRODUCTS_DATA, Product } from "@/data/mockProducts";
+import { CATEGORIES_DATA, CATEGORIES_HIERARCHY, PRODUCTS_DATA, Product } from "@/data/mockProducts";
 import { useCart } from "@/context/CartContext";
 
 // ── YouTube Shorts ReelCard with IntersectionObserver auto-play / pause ────────
@@ -131,7 +131,7 @@ function PlayableVideoCard({ reel, isMuted, toggleMute, onOpenModal, onAddToCart
                 {reel.product.name}
               </p>
               <span className="text-xs font-black text-slate-900 block font-mono">
-                ₹{dv?.priceAfterDiscount}
+                ₹{dv ? Math.round(dv.priceBeforeDiscount * (1 - dv.discount / 100)) : ""}
               </span>
             </div>
             <button
@@ -402,7 +402,7 @@ export default function HomePage() {
               />
               <div className="min-w-0">
                 <span className="text-xs sm:text-sm font-black text-slate-900 block font-mono">
-                  ₹{dv?.priceAfterDiscount}
+                  ₹{dv ? Math.round(dv.priceBeforeDiscount * (1 - dv.discount / 100)) : ""}
                 </span>
                 {dv && (
                   <span className="text-[9px] sm:text-[10px] text-slate-400 line-through font-mono block">
@@ -452,7 +452,7 @@ export default function HomePage() {
           </Link>
         </div>
         <div className="flex items-center gap-3 sm:gap-6 overflow-x-auto pb-1 scrollbar-none">
-          {CATEGORIES_DATA.map((cat) => (
+          {CATEGORIES_HIERARCHY.map((cat) => (
             <Link
               key={cat.id}
               href={`/products?category=${cat.slug}`}
@@ -576,7 +576,7 @@ export default function HomePage() {
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-black truncate">{activeVideoModal.product.name}</p>
                   <span className="text-sm font-black text-slate-900 font-mono">
-                    ₹{getDefaultVariant(activeVideoModal.product)?.priceAfterDiscount}
+                    ₹{Math.round((getDefaultVariant(activeVideoModal.product)?.priceBeforeDiscount || 0) * (1 - (getDefaultVariant(activeVideoModal.product)?.discount || 0) / 100))}
                   </span>
                 </div>
                 <button
@@ -682,7 +682,7 @@ export default function HomePage() {
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-5">
-          {filteredProducts.map((prod) => renderFullImageCard(prod, prod.tag || "POPULAR", "bg-blue-600"))}
+          {filteredProducts.map((prod) => renderFullImageCard(prod, "POPULAR", "bg-blue-600"))}
         </div>
       </section>
 
@@ -708,7 +708,7 @@ export default function HomePage() {
                   <div>
                     <p className="text-[9px] font-bold text-blue-600 uppercase">{prod.brand}</p>
                     <h4 className="text-[11px] font-bold text-slate-800 line-clamp-1 group-hover:text-blue-600">{prod.name}</h4>
-                    <span className="text-xs font-black text-slate-900 mt-0.5 block font-mono">₹{dv?.priceAfterDiscount}</span>
+                    <span className="text-xs font-black text-slate-900 mt-0.5 block font-mono">₹{dv ? Math.round(dv.priceBeforeDiscount * (1 - dv.discount / 100)) : ""}</span>
                   </div>
                 </Link>
               );
@@ -797,3 +797,5 @@ export default function HomePage() {
     </div>
   );
 }
+
+
