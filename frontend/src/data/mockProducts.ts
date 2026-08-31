@@ -110,6 +110,14 @@ export const CATEGORIES_HIERARCHY: CategoryHierarchy[] = [
   },
 ];
 
+export const CATEGORIES_DATA = CATEGORIES_HIERARCHY.map((c) => ({
+  id: c.id,
+  name: c.name,
+  slug: c.slug,
+  image: c.image,
+  count: 12,
+}));
+
 export const PRODUCTS_DATA: Product[] = [
   {
     id: 1,
